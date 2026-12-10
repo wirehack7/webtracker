@@ -6,7 +6,7 @@
   // `pnpm check` (every check CI runs), the smoke tests and `pnpm e2e` work without downloads.
   // VS Code tasks for each of them are in .vscode/tasks.json.
   // Keep the tag at the playwright version in package.json (Renovate updates both together).
-  "image": "mcr.microsoft.com/playwright:v1.63.0-noble",
+  "image": "mcr.microsoft.com/playwright:v1.66.0-noble",
   "features": {
     // The image ships a newer Node; the project and CI use Node 22.
     "ghcr.io/devcontainers/features/node:1": {
