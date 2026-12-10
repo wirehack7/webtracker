@@ -18,6 +18,9 @@
     "smoke": "node scripts/smoke.mjs",
     "smoke:ios": "node scripts/smoke-ios.mjs",
     "smoke:dialogs": "node scripts/dialog-sweep.mjs",
+    "e2e": "pnpm --filter @webtracker/e2e exec playwright test",
+    "e2e:report": "pnpm --filter @webtracker/e2e exec playwright show-report ../../playwright-report",
+    "check": "node scripts/check.mjs",
     "screenshots:manual": "tsx scripts/manual-screenshots.mjs"
   },
   "devDependencies": {

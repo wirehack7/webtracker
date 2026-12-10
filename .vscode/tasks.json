@@ -1,0 +1,98 @@
+{
+  // Test and build tasks (Terminal > Run Task, or Ctrl+Shift+P "Tasks: Run Test Task").
+  // They work anywhere pnpm and the Playwright browsers are installed; the dev container
+  // (.devcontainer) has all of them. See docs/TESTING.md.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "All checks (like CI)",
+      "type": "shell",
+      "command": "pnpm check",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "Quick checks (types and unit tests)",
+      "type": "shell",
+      "command": "pnpm check --quick",
+      "group": "test",
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "Unit tests (watch)",
+      "type": "shell",
+      "command": "pnpm test:watch",
+      "isBackground": true,
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Unit tests with coverage",
+      "type": "shell",
+      "command": "pnpm test:coverage",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Type check",
+      "type": "shell",
+      "command": "pnpm typecheck",
+      "group": "test",
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "Build",
+      "type": "shell",
+      "command": "pnpm build",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Smoke test (Chromium)",
+      "type": "shell",
+      "command": "pnpm smoke smoke-screenshots",
+      "dependsOn": "Build",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Smoke test (Firefox)",
+      "type": "shell",
+      "command": "pnpm smoke smoke-screenshots/firefox --firefox",
+      "dependsOn": "Build",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Smoke test (iPhone and iPad, WebKit)",
+      "type": "shell",
+      "command": "pnpm smoke:ios smoke-screenshots/ios",
+      "dependsOn": "Build",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Dialogs on phones",
+      "type": "shell",
+      "command": "pnpm smoke:dialogs smoke-screenshots/dialogs",
+      "dependsOn": "Build",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "End-to-end tests",
+      "type": "shell",
+      "command": "pnpm e2e",
+      "dependsOn": "Build",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "End-to-end test report",
+      "type": "shell",
+      "command": "pnpm e2e:report --host 0.0.0.0",
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}

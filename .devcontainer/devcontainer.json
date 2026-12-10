@@ -3,7 +3,8 @@
   // follow the spec at https://containers.dev. See the Development section of README.md.
   "name": "chiptrackr",
   // The same image CI runs in: Chromium, Firefox and WebKit are already installed, so
-  // `pnpm smoke`, `pnpm smoke --firefox` and `pnpm smoke:ios` work without downloads.
+  // `pnpm check` (every check CI runs), the smoke tests and `pnpm e2e` work without downloads.
+  // VS Code tasks for each of them are in .vscode/tasks.json.
   // Keep the tag at the playwright version in package.json (Renovate updates both together).
   "image": "mcr.microsoft.com/playwright:v1.63.0-noble",
   "features": {
@@ -22,15 +23,18 @@
   },
   // pnpm comes from Corepack (Node 22 has it), at the version in package.json's packageManager field.
   "postCreateCommand": "corepack enable && pnpm install",
-  "forwardPorts": [5173, 4173],
+  "forwardPorts": [5173, 4173, 9323],
   "portsAttributes": {
     "5173": { "label": "pnpm dev", "onAutoForward": "openBrowser" },
-    "4173": { "label": "pnpm preview", "onAutoForward": "notify" }
+    "4173": { "label": "pnpm preview", "onAutoForward": "notify" },
+    "4174": { "label": "end-to-end test server", "onAutoForward": "ignore" },
+    "9323": { "label": "end-to-end test report", "onAutoForward": "openBrowser" }
   },
   "customizations": {
     "vscode": {
       "extensions": [
         "vitest.explorer",
+        "ms-playwright.playwright",
         "TypeScriptTeam.native-preview"
       ],
       "settings": {

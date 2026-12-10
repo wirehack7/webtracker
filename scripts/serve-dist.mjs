@@ -16,8 +16,8 @@ const types = {
   '.xm': 'application/octet-stream',
 };
 
-/** Serves `root` on a free local port; resolves with its base URL and the server to close. */
-export async function serveDist(root) {
+/** Serves `root` on `port` (a free one by default); resolves with its base URL and the server to close. */
+export async function serveDist(root, port = 0) {
   const server = createServer((req, res) => {
     let path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
     if (path.endsWith('/')) path += 'index.html';
@@ -30,6 +30,14 @@ export async function serveDist(root) {
       res.writeHead(404).end();
     }
   });
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve));
   return { base: `http://127.0.0.1:${server.address().port}/`, server };
+}
+
+// Run directly (`node scripts/serve-dist.mjs [port]`, as the end-to-end tests do), it serves
+// packages/app/dist until stopped.
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const root = new URL('../packages/app/dist/', import.meta.url).pathname;
+  const { base } = await serveDist(root, Number(process.argv[2] ?? 4174));
+  console.log(`serving ${root} at ${base}`);
 }

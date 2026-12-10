@@ -1,23 +1,34 @@
 name: Dev container
 
-# Builds .devcontainer/devcontainer.json the way VS Code and Codespaces do and runs the
-# checks inside it, when the container or the dependencies it installs change.
+# Builds .devcontainer/devcontainer.json the way VS Code and Codespaces do and runs
+# `pnpm check` inside it, the same command a developer runs there: every check of ci.yml.
+# It runs when the container, the dependencies it installs or the test tooling change,
+# and once a week, so the container cannot drift away from CI unnoticed.
 on:
   push:
     branches: [main]
     paths:
       - .devcontainer/**
       - .github/workflows/devcontainer.yml
+      - .vscode/tasks.json
       - package.json
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
+      - scripts/check.mjs
+      - packages/e2e/playwright.config.ts
   pull_request:
     paths:
       - .devcontainer/**
       - .github/workflows/devcontainer.yml
+      - .vscode/tasks.json
       - package.json
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
+      - scripts/check.mjs
+      - packages/e2e/playwright.config.ts
+  schedule:
+    # Mondays 05:30 Berlin, after Renovate's window.
+    - cron: '30 4 * * 1'
   workflow_dispatch:
 
 concurrency:
@@ -27,7 +38,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: devcontainers/ci@v0.3
@@ -37,8 +48,4 @@ jobs:
             set -e
             node --version | grep -q '^v22\.'
             pnpm --version
-            pnpm typecheck
-            pnpm test
-            pnpm build
-            pnpm smoke
-            pnpm smoke --firefox
+            CI=true pnpm check
