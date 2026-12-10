@@ -484,6 +484,28 @@ describe('share links', () => {
   });
 });
 
+describe('import links', () => {
+  it('fetches and opens the module of an #import link, and says when it fails', async () => {
+    const bytes = saveXm(titled('Imported'));
+    const fetchMock = vi.fn(async (url: string) => (url.includes('missing') ? new Response('gone', { status: 404 }) : new Response(bytes as BlobPart)));
+    try {
+      const url = encodeURIComponent('https://music.example/export/module/1?_hash=x');
+      app = await bootApp({ hash: `#import=${url}&name=imported.xm`, before: () => void vi.stubGlobal('fetch', fetchMock) });
+      await app.settle(20);
+      expect(fetchMock).toHaveBeenCalledWith('https://music.example/export/module/1?_hash=x', expect.objectContaining({ credentials: 'omit' }));
+      expect(app.$<HTMLInputElement>('#title').value).toBe('Imported');
+      expect(app.status()).toMatch(/^imported\.xm: Imported, /);
+      expect(location.hash).toBe('');
+      history.replaceState(null, '', `/#import=${encodeURIComponent('https://music.example/missing.xm')}`);
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+      await app.settle(20);
+      expect(app.status()).toBe('Could not fetch missing.xm: HTTP 404.');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
 describe('song tabs', () => {
   it('opens each song in its own tab, switches with Alt+PageDown and closes them', async () => {
     app = await bootApp();

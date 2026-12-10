@@ -276,6 +276,8 @@ export default {
   'This browser can\'t send {file} directly, so it was downloaded; send it from your downloads.': 'Dieser Browser kann {file} nicht direkt senden, deshalb wurde die Datei heruntergeladen; sende sie aus deinen Downloads.',
   'Opened the shared song {title}.': 'Geteilten Song {title} geöffnet.',
   'Could not open the shared song: {error}.': 'Der geteilte Song ließ sich nicht öffnen: {error}.',
+  'Fetching {file}…': '{file} wird geladen…',
+  'Could not fetch {file}: {error}.': '{file} ließ sich nicht laden: {error}.',
   'the link is damaged or cut off': 'der Link ist beschädigt oder abgeschnitten',
   'the link is from a newer version of the tracker': 'der Link stammt von einer neueren Version des Trackers',
   // Jam
