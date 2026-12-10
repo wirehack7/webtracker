@@ -41,6 +41,10 @@ pnpm typecheck  # TypeScript for all packages
 pnpm build      # production build into packages/app/dist
 ```
 
+### Dev container
+
+The repository has a [dev container](.devcontainer/devcontainer.json) for VS Code (Dev Containers extension: "Reopen in Container"), GitHub Codespaces and other tools that follow the [Development Containers](https://containers.dev) spec. It runs in the same Playwright image as CI, with Node 22, pnpm from Corepack and Chromium, Firefox and WebKit already installed, so `pnpm smoke`, `pnpm smoke --firefox` and `pnpm smoke:ios` work without extra downloads. `pnpm install` runs when the container is created; `pnpm dev` (port 5173) and `pnpm preview` (port 4173) are forwarded to your browser. The [Dev container workflow](.github/workflows/devcontainer.yml) builds it and runs the checks inside whenever it or the dependencies change.
+
 How the project is tested, the measured code coverage, the replayer comparison with libopenmpt and what is not verified are written up in [docs/TESTING.md](docs/TESTING.md).
 
 Render a module offline (same replayer as in the browser, output as WAV):

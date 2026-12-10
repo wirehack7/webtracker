@@ -62,7 +62,7 @@
       "enabled": false
     },
     {
-      "description": "CI runs in Playwright's Docker image, whose tag must match the playwright package: update both in one PR, reviewed by hand",
+      "description": "CI and the dev container run in Playwright's Docker image, whose tag must match the playwright package: update all of them in one PR, reviewed by hand",
       "matchPackageNames": [
         "playwright",
         "mcr.microsoft.com/playwright"

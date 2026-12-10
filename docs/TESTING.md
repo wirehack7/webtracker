@@ -43,7 +43,8 @@ runs the iOS checks in Chromium with an iPhone user agent where WebKit is missin
 
 CI runs in Playwright's Docker image (`mcr.microsoft.com/playwright`), which has all
 three browsers and their system libraries; its tag follows the `playwright` version in
-`package.json`.
+`package.json`. The [dev container](../.devcontainer/devcontainer.json) uses the same
+image, so all smoke tests run in it as they do in CI.
 
 The replayer comparison needs an `ffmpeg` built with libopenmpt (the Ubuntu and
 Debian packages are) and the OpenMPT test modules, which are not checked in:

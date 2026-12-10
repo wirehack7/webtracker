@@ -1,0 +1,44 @@
+{
+  // Dev container for VS Code (Dev Containers), GitHub Codespaces and other tools that
+  // follow the spec at https://containers.dev. See the Development section of README.md.
+  "name": "chiptrackr",
+  // The same image CI runs in: Chromium, Firefox and WebKit are already installed, so
+  // `pnpm smoke`, `pnpm smoke --firefox` and `pnpm smoke:ios` work without downloads.
+  // Keep the tag at the playwright version in package.json (Renovate updates both together).
+  "image": "mcr.microsoft.com/playwright:v1.63.0-noble",
+  "features": {
+    // The image ships a newer Node; the project and CI use Node 22.
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22",
+      "nodeGypDependencies": false
+    }
+  },
+  // Chromium needs more shared memory than Docker's default.
+  "runArgs": ["--ipc=host"],
+  // The image's non-root user; Firefox refuses to run as root.
+  "remoteUser": "pwuser",
+  "containerEnv": {
+    "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0"
+  },
+  // pnpm comes from Corepack (Node 22 has it), at the version in package.json's packageManager field.
+  "postCreateCommand": "corepack enable && pnpm install",
+  "forwardPorts": [5173, 4173],
+  "portsAttributes": {
+    "5173": { "label": "pnpm dev", "onAutoForward": "openBrowser" },
+    "4173": { "label": "pnpm preview", "onAutoForward": "notify" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vitest.explorer",
+        "TypeScriptTeam.native-preview"
+      ],
+      "settings": {
+        "typescript.experimental.useTsgo": true
+      }
+    },
+    "codespaces": {
+      "openFiles": ["README.md"]
+    }
+  }
+}
