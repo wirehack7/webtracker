@@ -68,6 +68,7 @@ import { applyOrigin, listAutosaves, originOf, writeAutosave, type Autosave } fr
 import { createBackup, isSettingsKey, planRestore, readBackup } from './storage/backup.ts';
 import { addSongs, deleteSong, listSongs, putSong, renameSong, type LibrarySong } from './storage/library.ts';
 import { decodeShare, encodeShare, replayerUrl, SHARE_PARAM, shareFromHash, shrinkSong, type ShareQuality } from './storage/share.ts';
+import { fetchImport, importFromHash, type ImportLink } from './storage/import-link.ts';
 import { track } from './track.ts';
 import { loadVolume, saveVolume, volumeGain } from './audio/master-volume.ts';
 import { mountVolumeControl } from './ui/volume-control.ts';
@@ -1280,16 +1281,35 @@ function renderTabs(): void {
   tabBar.replaceChildren(...buttons);
 }
 
-async function openModule(file: File): Promise<void> {
-  if (!(await confirmDiscard())) return;
+async function openModule(file: File): Promise<boolean> {
+  if (!(await confirmDiscard())) return false;
   try {
     const loaded = loadModule(await file.arrayBuffer(), file.name);
     startSong(loaded);
     status.textContent = t('{file}: {title}, {format}, {channels} channels.', { file: file.name, title: loaded.title || t('untitled'), format: loaded.formatName, channels: loaded.channels });
     track('open-module', { format: loaded.formatName });
+    return true;
   } catch (error) {
     loadFailed(file, error);
+    return false;
   }
+}
+
+/** Fetches and opens the module of an `#import=…` link; returns whether a song was opened. */
+async function openImportLink(link: ImportLink): Promise<boolean> {
+  // Drop the link from the address, so a reload doesn't fetch it again over later edits.
+  history.replaceState(null, '', location.pathname + location.search);
+  status.textContent = t('Fetching {file}…', { file: link.name });
+  let file: File;
+  try {
+    file = await fetchImport(link);
+  } catch (error) {
+    status.textContent = t('Could not fetch {file}: {error}.', { file: link.name, error: (error as Error).message });
+    return false;
+  }
+  const opened = await openModule(file);
+  if (opened) track('open-import');
+  return opened;
 }
 
 /** Headerless sample files; anything else that nothing can decode is read as raw too. */
@@ -2006,6 +2026,8 @@ window.addEventListener('hashchange', () => {
   if (offer) return openTransferOffer(offer);
   const invite = jamFromHash(location.hash);
   if (invite) return openJamInvite(invite);
+  const link = importFromHash(location.hash);
+  if (link) return void openImportLink(link);
   const text = shareFromHash(location.hash);
   if (text) {
     void (async () => {
@@ -2443,6 +2465,14 @@ async function startUp(): Promise<void> {
   if (invite) {
     await restoreLastSession();
     openJamInvite(invite);
+    return;
+  }
+  const link = importFromHash(location.hash);
+  if (link) {
+    if (await openImportLink(link)) return;
+    const failed = status.textContent;
+    await restoreLastSession();
+    status.textContent = failed;
     return;
   }
   const text = shareFromHash(location.hash);
@@ -3210,7 +3240,7 @@ applySettings();
 showSong();
 void startUp().then(() => {
   // Files opened with the installed app, after the last session is back so they open beside it.
-  onLaunchFiles(openModule);
+  onLaunchFiles(async (file) => void (await openModule(file)));
   if (!shouldShow(readSeen(), returning)) {
     if (!returning) markSeen();
     return;

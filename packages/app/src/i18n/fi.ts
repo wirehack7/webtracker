@@ -277,6 +277,8 @@ export default {
   'This browser can\'t send {file} directly, so it was downloaded; send it from your downloads.': 'Tämä selain ei voi lähettää tiedostoa {file} suoraan, joten se ladattiin; lähetä se latauksistasi.',
   'Opened the shared song {title}.': 'Jaettu kappale {title} avattu.',
   'Could not open the shared song: {error}.': 'Jaettua kappaletta ei voitu avata: {error}.',
+  'Fetching {file}…': 'Haetaan {file}…',
+  'Could not fetch {file}: {error}.': 'Tiedostoa {file} ei voitu hakea: {error}.',
   'the link is damaged or cut off': 'linkki on vaurioitunut tai katkennut',
   'the link is from a newer version of the tracker': 'linkki on trackerin uudemmasta versiosta',
   // Jam
