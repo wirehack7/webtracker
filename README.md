@@ -39,11 +39,13 @@ pnpm dev        # dev server
 pnpm test       # Vitest
 pnpm typecheck  # TypeScript for all packages
 pnpm build      # production build into packages/app/dist
+pnpm e2e        # Playwright end-to-end tests against the build
+pnpm check      # everything CI runs, with a summary
 ```
 
 ### Dev container
 
-The repository has a [dev container](.devcontainer/devcontainer.json) for VS Code (Dev Containers extension: "Reopen in Container"), GitHub Codespaces and other tools that follow the [Development Containers](https://containers.dev) spec. It runs in the same Playwright image as CI, with Node 22, pnpm from Corepack and Chromium, Firefox and WebKit already installed, so `pnpm smoke`, `pnpm smoke --firefox` and `pnpm smoke:ios` work without extra downloads. `pnpm install` runs when the container is created; `pnpm dev` (port 5173) and `pnpm preview` (port 4173) are forwarded to your browser. The [Dev container workflow](.github/workflows/devcontainer.yml) builds it and runs the checks inside whenever it or the dependencies change.
+The repository has a [dev container](.devcontainer/devcontainer.json) for VS Code (Dev Containers extension: "Reopen in Container"), GitHub Codespaces and other tools that follow the [Development Containers](https://containers.dev) spec. It runs in the same Playwright image as CI, with Node 22, pnpm from Corepack and Chromium, Firefox and WebKit already installed, so every browser test works without extra downloads: `pnpm check` runs all checks CI runs (`pnpm check --quick` only types and unit tests), and *Terminal > Run Task* in VS Code lists each of them. `pnpm install` runs when the container is created; `pnpm dev` (port 5173) and `pnpm preview` (port 4173) are forwarded to your browser. The [Dev container workflow](.github/workflows/devcontainer.yml) builds it and runs `pnpm check` inside whenever it, the dependencies or the test tooling change, and once a week.
 
 How the project is tested, the measured code coverage, the replayer comparison with libopenmpt and what is not verified are written up in [docs/TESTING.md](docs/TESTING.md).
 

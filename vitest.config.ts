@@ -16,11 +16,11 @@ export default defineConfig({
       reportsDirectory: 'coverage',
       // Floors a little under the current numbers, so coverage can only go down on purpose.
       thresholds: {
-        lines: 96,
+        lines: 97,
         'packages/engine/src/**': { lines: 97, branches: 87 },
-        'packages/formats/src/**': { lines: 93, branches: 73 },
+        'packages/formats/src/**': { lines: 95, branches: 79 },
         'packages/replayer/src/**': { lines: 96, branches: 86 },
-        'packages/app/src/**': { lines: 97, branches: 87 },
+        'packages/app/src/**': { lines: 97, branches: 89 },
       },
     },
   },

@@ -15,6 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     # Playwright's image has the browsers and their system libraries, so no step waits on
     # apt mirrors or the browser CDN. Keep its tag at the playwright version in package.json.
+    # The dev container (.devcontainer) uses the same image, so `pnpm check` there runs these
+    # same steps with the same browsers; devcontainer.yml checks that it does.
     # The runner's user (1001) owns the workspace; Firefox also refuses to run as root.
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
@@ -55,8 +57,19 @@ jobs:
         if: always()
         timeout-minutes: 5
         run: pnpm smoke:ios smoke-screenshots/ios
+      - name: End-to-end tests (Chromium, Firefox)
+        if: always()
+        timeout-minutes: 8
+        run: pnpm e2e
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: smoke-screenshots
           path: smoke-screenshots/
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: e2e-report
+          path: |
+            playwright-report/
+            test-results/

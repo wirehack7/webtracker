@@ -5,23 +5,47 @@ plainly, what they do not. Every number here comes from a check in this
 repository that you can run yourself, and all of them except the last section
 run in CI on every pull request.
 
-Numbers are from 2026-10-26. The CI job summaries always show the current ones:
-[CI](../.github/workflows/ci.yml) (unit tests, coverage, browser smoke test) and
+Numbers are from 2026-12-10. The CI job summaries always show the current ones:
+[CI](../.github/workflows/ci.yml) (unit tests, coverage, browser smoke and end-to-end tests) and
 [Replayer vs libopenmpt](../.github/workflows/reference.yml).
 
 ## At a glance
 
 | Check | What it proves | Result |
 | --- | --- | --- |
-| Unit tests (Vitest) | Loaders, writers, every replayer effect on all three playback paths, the replayer API, editing, sharing, Jam sync and links, the song library, the editors and dialogs, the audio and video export workers, encoders | 787 tests in 76 files, all passing |
-| Code coverage (V8) | Which source lines those tests execute; CI fails below a floor per package | 98 % of lines overall; engine 99 %, replayer 98 %, formats 94 %, app 99 % |
+| Unit tests (Vitest) | Loaders, writers, every replayer effect on all three playback paths, the effect conversions of every foreign format, the replayer API, editing, sharing, Jam sync and links, the song library, the editors and dialogs, the audio and video export workers, encoders, the service worker hooks | 898 tests in 80 files, all passing |
+| Code coverage (V8) | Which source lines those tests execute; CI fails below a floor per package | 98 % of lines overall; engine 99 %, replayer 98 %, formats 96 %, app 99 % |
 | Replayer vs libopenmpt | XM and MOD playback against an independent player on the OpenMPT test suite | XM 78 of 84 match; MOD 22 of 22 match on the ProTracker side-by-side check |
 | Browser smoke test (Playwright) | The built site loads, plays and stops at six screen sizes, with no errors and no sideways scrolling; typing notes changes the saved XM; WAV and MP3 export produce files; video export produces an MP4 or WebM file (in Chromium also through the real-time MediaRecorder fallback); the replayer page plays; playback follows the order list; Stats shows the play time and optimizes; a German browser gets the German language pack; after one visit the site works offline and a new version offers a reload | 19 of 19 checks passing in headless Chromium; in headless Firefox the order list check and the recorded video fallback are skipped (its audio clock does not run on the CI runners) |
+| End-to-end tests (Playwright Test) | Typing, undo, blocks and order list edits with a real keyboard, checked in the saved XM; every format opened through the file picker; MOD saved back unchanged; a share link opened in another browser; the autosave surviving a reload; the WAV export equal to the reference render in Node; stems; live playback keeping tempo in the AudioWorklet; two browsers jamming over a real WebRTC connection | 20 tests in Chromium, 19 in Firefox (the live tempo test needs a running audio clock) |
 | iPhone / iPad smoke test (Playwright WebKit) | Picking, loading and saving files, tap to play, IndexedDB and the replayer page on emulated iPhone 15, iPhone SE and iPad Mini | 4 of 4 checks passing in headless WebKit |
 | Dialogs on phones (Playwright) | Every dialog at 320 to 639 px wide, on a phone on its side and on a touch tablet, in English, German and Finnish: nothing outside the screen or the dialog, no sideways scrolling, nothing cut off, buttons, fields and checkbox rows at least 24 px high | 0 problems in headless Chromium |
 | Type check | TypeScript in strict mode (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) across all packages | Clean |
 
 ## Running it
+
+The quickest way is the [dev container](../.devcontainer/devcontainer.json) (VS Code
+Dev Containers, GitHub Codespaces or any tool that follows containers.dev). It is
+built on the same Playwright Docker image as CI, with Node 22 and pnpm, so every
+browser the tests use is already there. In it:
+
+```sh
+pnpm check             # every check CI runs, in the same order, with a summary at the end
+pnpm check --quick     # types and unit tests only
+pnpm check --no-build  # everything, against the build already in packages/app/dist
+```
+
+In VS Code, *Terminal > Run Task* lists each check on its own
+([.vscode/tasks.json](../.vscode/tasks.json)), and *Run Test Task* runs `pnpm check`.
+The Vitest and Playwright extensions it installs run single unit tests and single
+end-to-end tests from the Testing panel. The
+[Dev container workflow](../.github/workflows/devcontainer.yml) builds the container
+the way VS Code does and runs `pnpm check` in it, whenever the container, the
+dependencies or the test tooling change and once a week, so the container and CI
+cannot drift apart unnoticed. CI itself runs the same steps in the same image
+without building the container first, which keeps pull requests fast.
+
+The single commands:
 
 ```sh
 pnpm install
@@ -34,17 +58,19 @@ pnpm smoke [shots/]    # browser smoke test against packages/app/dist, optional 
 pnpm smoke [shots/] --firefox  # the same in Firefox
 pnpm smoke:ios [shots/]  # the same for iPhone and iPad in WebKit
 pnpm smoke:dialogs [shots/]  # every dialog on phone screens in en/de/fi, in Chromium
+pnpm e2e               # end-to-end tests in Chromium and Firefox (--project=chromium for one)
+pnpm e2e:report        # the HTML report of the last end-to-end run, with traces of failures
 pnpm screenshots:manual  # retake the screenshots of the manual page (packages/app/public/manual)
 ```
 
-The smoke tests need Playwright's Chromium, Firefox and WebKit
-(`pnpm exec playwright install chromium firefox webkit`); `pnpm smoke:ios --chromium`
-runs the iOS checks in Chromium with an iPhone user agent where WebKit is missing.
+Outside the dev container, the browser tests need Playwright's Chromium, Firefox and
+WebKit (`pnpm exec playwright install chromium firefox webkit`);
+`pnpm smoke:ios --chromium` runs the iOS checks in Chromium with an iPhone user agent
+where WebKit is missing.
 
 CI runs in Playwright's Docker image (`mcr.microsoft.com/playwright`), which has all
-three browsers and their system libraries; its tag follows the `playwright` version in
-`package.json`. The [dev container](../.devcontainer/devcontainer.json) uses the same
-image, so all smoke tests run in it as they do in CI.
+three browsers and their system libraries; its tag follows the `playwright` and
+`@playwright/test` versions in `package.json` files (Renovate updates all three together).
 
 The replayer comparison needs an `ffmpeg` built with libopenmpt (the Ubuntu and
 Debian packages are) and the OpenMPT test modules, which are not checked in:
@@ -72,10 +98,10 @@ helpers excluded):
 | --- | ---: | ---: | ---: | ---: |
 | engine | 98.7 % | 97.1 % | 89.4 % | 99.8 % |
 | replayer | 98.3 % | 96.6 % | 90.0 % | 100.0 % |
-| formats | 94.2 % | 90.4 % | 75.0 % | 96.9 % |
-| app | 99.1 % | 97.5 % | 90.8 % | 97.8 % |
-| app, `main.ts` alone | 98.3 % | 96.3 % | 89.2 % | 96.2 % |
-| **all** | **97.9 %** | **95.8 %** | **86.5 %** | **98.2 %** |
+| formats | 96.1 % | 92.6 % | 80.6 % | 97.3 % |
+| app | 98.6 % | 97.0 % | 90.6 % | 96.9 % |
+| app, `main.ts` alone | 97.1 % | 95.1 % | 88.8 % | 96.2 % |
+| **all** | **98.1 %** | **96.1 %** | **87.8 %** | **97.6 %** |
 
 `vitest.config.ts` sets a floor a little under these numbers for each package
 (lines and branches), so `pnpm test:coverage` and CI fail when coverage drops.
@@ -91,8 +117,11 @@ How to read this:
   output frame is the channel's gain and the voice position gives the exact
   pitch, tick by tick, with no estimating from waveforms (`test-probe.ts`).
   What is left are a few guards for values the loaders never produce.
-- **formats** (loaders, writers, encoders) is at 94 %; the gaps are mostly
-  error paths for damaged files.
+- **formats** (loaders, writers, encoders) is at 96 %. The effect conversions
+  of S3M, IT, Oktalyzer and 669 are pinned command by command in
+  `effect-tables.test.ts`, and damaged ZIP, gzip and UMX containers must say
+  what is wrong (`unpack.test.ts`). The gaps left are mostly rarely used header
+  fields of old formats (IT before 2.00 instruments, Oktalyzer channel splits).
 - **app**: the pattern, sample and instrument editors, the piano, the dialogs
   and the help run under [happy-dom](https://github.com/capricorn86/happy-dom)
   with a 2D canvas that records what is drawn and pointer events at known
@@ -134,6 +163,41 @@ How to read this:
   scopes, mono output, loading from bytes and URLs, and the lite build. A real
   browser's audio thread is only exercised by the smoke test, which plays the
   replayer page.
+
+## End-to-end tests
+
+`packages/e2e` holds [Playwright Test](https://playwright.dev/docs/intro) specs
+that use the built site the way a person does: with a real keyboard, the real file
+picker, real downloads, the browser's own IndexedDB, AudioWorklet, workers and
+WebRTC. Where the unit tests show that each piece works with stand-ins, these show
+that the pieces work together in a browser. The specs import the engine and the
+loaders, so they check what the page saves, not only what it shows:
+
+- `editing.spec.ts`: notes, instruments, volumes and effects typed into the pattern,
+  undo and redo, copy, paste and transpose, pattern length, title and order list,
+  each read back from the XM the page saves.
+- `files.spec.ts`: a MOD, XM, S3M, IT, MTM, 669, Oktalyzer and zipped MOD opened
+  through the file picker; a file that is no module; a MOD saved back with the
+  same notes and sample; a share link opened in a second browser; the song still
+  there after a reload.
+- `audio.spec.ts`: the WAV export of the demo song is compared sample by sample
+  with the same song rendered by the engine in Node (they must agree within
+  0.0001, so the export worker plays exactly what the engine plays); stems give one
+  file per channel; and live playback in the AudioWorklet moves through the
+  pattern at the tempo the song asks for (Chromium only, see below).
+- `jam.spec.ts`: two browsers start and join a jam through the invite link and
+  answer code over a real WebRTC connection, edit the same pattern from both
+  sides, end with the same song, and the host sees the guest leave.
+
+They run in Chromium and Firefox. Tests tagged `@audio-clock` need sound to move on
+in real time, and headless Firefox on machines without a sound device keeps its
+audio clock stopped, so they run in Chromium only. In CI a failing test is retried
+once and shows as flaky; the HTML report with a trace of each failure is kept as the
+`e2e-report` artifact.
+
+The older smoke scripts (`scripts/smoke*.mjs`, below) stay as they are: they check
+every screen size and the offline and update paths of the service worker. New
+browser checks go into `packages/e2e`.
 
 ## Replayer accuracy against FastTracker 2 and ProTracker
 
@@ -236,45 +300,46 @@ sheet or Save to Files.
 | Effects | ✅ | ✅ libopenmpt | One test per effect and volume column command on each playback path, plus the OpenMPT suite and the FT2/PT2 quirk tests |
 | Envelopes, fadeout, auto-vibrato | ✅ | ✅ libopenmpt | `xm.test.ts`, `ft2.test.ts`, `preview.test.ts`, OpenMPT envelope tests |
 | Resamplers and stereo separation | ✅ | – | `render.test.ts` (none, linear, cubic, sinc, Amiga) |
-| Load MOD, XM, S3M, IT, MTM, 669, OKT | ✅ | – | One test file per format with built test modules |
-| Containers: ZIP, gzip, MMCMP, PowerPacker, UMX | ✅ | – | `unpack.test.ts`, inflate checked against zlib |
-| Save XM, MOD, XI, 8SVX, XP, XT | ✅ | – | Round trips: save, load back, compare |
+| Load MOD, XM, S3M, IT, MTM, 669, OKT | ✅ | ✅ | One test file per format with built test modules, effect conversions in `effect-tables.test.ts`; every format opened through the file picker in `files.spec.ts` |
+| Containers: ZIP, gzip, MMCMP, PowerPacker, UMX | ✅ | ◐ | `unpack.test.ts`, inflate checked against zlib, damaged archives; a zipped MOD in `files.spec.ts` |
+| Save XM, MOD, XI, 8SVX, XP, XT | ✅ | ✅ | Round trips: save, load back, compare; in the browser, XM after editing and MOD after loading |
 | Sample import (WAV, AIFF, 8SVX, XI, PAT, raw) | ✅ | – | `sample-import.test.ts`; FLAC/MP3/OGG import is left to the browser and not tested |
-| Export WAV | ✅ | – | 16-bit, 24-bit and float read back |
+| Export WAV | ✅ | ✅ | 16-bit, 24-bit and float read back; in the browser the float export equals the Node render of the same song |
 | Export FLAC | ✅ | – | Own encoder, bit-exact round trip of 16 and 24 bit |
 | Export MP3 | ◐ | – | Frame headers, ID3 and rate cap checked; audio quality judged by ear only |
 | Export video | ◐ | ✅ | `video/frames.test.ts` (frame audio equals the audio export, order list, scopes), `video/draw.test.ts` (layout fits 1 to 32 channels at every size), the worker and the real-time recorder with stand-ins for WebCodecs and MediaRecorder; smoke test checks the file container; picture judged by eye |
-| Pattern editing, blocks, transpose, interpolate | ✅ | – | `edit.test.ts`, `entry.test.ts` |
-| Undo / redo, song settings | ✅ | – | `song-editor.test.ts` |
+| Pattern editing, blocks, transpose, interpolate | ✅ | ✅ | `edit.test.ts`, `entry.test.ts`; typing and blocks with a real keyboard in `editing.spec.ts` |
+| Undo / redo, song settings | ✅ | ✅ | `song-editor.test.ts`, `editing.spec.ts` |
 | Sample editor | ✅ | ✗ | The operations (`sample-edit.test.ts`) and the editor itself: selection, clipboard, every tool, loop markers, Quick Draw, zoom (`sample-editor.test.ts`); on real touch screens only by hand |
 | Instrument editor, envelope drawing | ✅ | ✗ | Presets, adding, dragging and deleting envelope points, sustain and loop points, keymap (`instrument-editor.test.ts`) |
 | Song stats and optimize (cleanup, half rate, 8-bit, play time) | ✅ | ✅ | `cleanup.test.ts`, `stats.test.ts`, `render.test.ts`, `song-stats.test.ts`; the smoke test opens Stats and optimizes |
 | Keyboard layout and octave keys | ✅ | – | `keyboard.test.ts` |
 | Touch keypad entry | ✅ | ◐ | `entry-pad.test.ts`; phone layout in the smoke test |
 | Responsive layout | – | ✅ | Six sizes in the smoke test, Chromium only |
-| Autosave and song library (IndexedDB) | ✅ | ✅ | `db.test.ts` against fake-indexeddb: upgrades, a blocking tab, the demo song, versions kept; the iOS smoke test checks the real IndexedDB |
-| Share links | ✅ | – | `share.test.ts` |
-| Jam (live editing together) | ✅ | ✗ | Sync logic tested with simulated peers, including conflicting edits and message reordering; invite codes, message splitting and back pressure over a fake WebRTC connection, tab jams over BroadcastChannel; hosting, joining and transfers on the page itself (`main-jam.test.ts`); a real WebRTC connection is not |
+| Autosave and song library (IndexedDB) | ✅ | ✅ | `db.test.ts` against fake-indexeddb: upgrades, a blocking tab, the demo song, versions kept; the iOS smoke test checks the real IndexedDB, `files.spec.ts` a reload |
+| Share links | ✅ | ✅ | `share.test.ts`; a link opened in a second browser in `files.spec.ts` |
+| Jam (live editing together) | ✅ | ◐ | Sync logic tested with simulated peers, including conflicting edits and message reordering; invite codes, message splitting and back pressure over a fake WebRTC connection, tab jams over BroadcastChannel; hosting, joining and transfers on the page itself (`main-jam.test.ts`); two browsers on one machine over real WebRTC in `jam.spec.ts`. Across networks and NAT it is not tested |
 | Replayer for demos and intros | ✅ | ✅ | API, worklet and core tested against a fake AudioContext; the page plays its demo in the smoke test |
 | MIDI input | ✅ | ✗ | Note and velocity mapping, and the page playing and recording from MIDI inputs, including devices plugged in later (`main-setup.test.ts`); no real MIDI device |
-| Offline use and updates (service worker) | ◐ | ✅ | `pwa.test.ts` covers what Setup offers for installing; the smoke test reloads offline, fetches every cached file, opens the manual and the replayer offline, and switches to a new service worker through the update bar. Installing itself and opening files with the installed app are not tested |
+| Offline use and updates (service worker) | ✅ | ✅ | `pwa.test.ts` covers what Setup offers for installing, registering, the update and offline hooks, the hourly update check and files opened with the installed app, against a stand-in service worker container; the smoke test reloads offline, fetches every cached file, opens the manual and the replayer offline, and switches to a new service worker through the update bar. Installing itself and opening files with the installed app are not tested |
 | Help and manual | ✅ | ◐ | Every effect has a help entry, links and anchors resolve |
 
 ## Not verified
 
 To be clear about the limits:
 
-- **Browsers.** Automated checks run in Chromium only. Firefox and Safari
-  (including Safari on iOS) are not tested automatically; AudioWorklet,
-  WebMIDI and file handling differ between them.
-- **Real phones and tablets.** The phone sizes are emulated in desktop
-  Chromium. Touch gestures, the on-screen keyboard and audio latency on real
-  devices have not been checked systematically.
+- **Browsers.** Automated checks run in Chromium, Firefox and WebKit, all
+  headless on Linux. Real Safari on macOS and iOS is not tested automatically;
+  Playwright's WebKit is close, but not the same browser, and headless Firefox
+  plays no sound in CI, so its real-time playback is unchecked.
+- **Real phones and tablets.** The phone sizes are emulated. Touch gestures,
+  the on-screen keyboard and audio latency on real devices have not been
+  checked systematically.
 - **MIDI hardware.** Only the mapping from MIDI messages to notes is tested,
   never a real keyboard or controller.
-- **Jam across networks.** The sync protocol is tested in-process. A real
-  WebRTC connection between two machines, especially behind NAT (only a public
-  STUN server is used, no TURN relay), has not been tested in CI.
+- **Jam across networks.** Two browsers on one machine jam over real WebRTC
+  in CI. A connection between two machines, especially behind NAT (only a
+  public STUN server is used, no TURN relay), has not been tested.
 - **Long sessions.** Memory use and timing drift over hours of playback or
   editing are not measured.
 - **Exact sound.** Matching libopenmpt and ProTracker within the score above

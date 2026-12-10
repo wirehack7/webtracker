@@ -204,3 +204,60 @@ describe('IT loader', () => {
     expect(convertEffect(8, 0x46, true)).toEqual([0x04, 0x46]);
   });
 });
+
+describe('IT loader details', () => {
+  /** The offset of the first sample header in a built file. */
+  const sampleHeader = (bytes: Uint8Array) => new TextDecoder('latin1').decode(bytes).indexOf('IMPS');
+  const view = (bytes: Uint8Array) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+
+  it('reads unsigned samples and applies the sample global volume', () => {
+    const data = Int8Array.from([0, 64, 127, -128]);
+    const bytes = new Uint8Array(buildIt({ samples: [{ data, globalVolume: 32 }], patterns: [{ cells: [] }], orders: [0] }));
+    const at = sampleHeader(bytes);
+    bytes[at + 0x2e] = 0; // unsigned
+    const pointer = view(bytes).getUint32(at + 0x48, true);
+    bytes.set([128, 192, 255, 0], pointer);
+    const sample = loadModule(bytes.slice().buffer).instruments[0]!.samples[0]!;
+    expect(Array.from(sample.data)).toEqual([0, 0.25, 127 / 256, -0.5]);
+  });
+
+  it('uses the sustain loop where there is no regular loop', () => {
+    const bytes = new Uint8Array(buildIt({ samples: [{ data: squareWave(64) }], patterns: [{ cells: [] }], orders: [0] }));
+    const at = sampleHeader(bytes);
+    bytes[at + 0x12]! |= 0x20 | 0x80; // sustain loop, ping-pong
+    view(bytes).setUint32(at + 0x40, 8, true);
+    view(bytes).setUint32(at + 0x44, 40, true);
+    const sample = loadModule(bytes.slice().buffer).instruments[0]!.samples[0]!;
+    expect(sample).toMatchObject({ loopStart: 8, loopLength: 32, loopType: 2 });
+  });
+
+  it('turns note off and note fade into key-offs, and note cut into an effect when the volume is taken', () => {
+    const song = loadModule(
+      buildIt({
+        samples: [],
+        patterns: [
+          {
+            cells: [
+              [{ note: 255 }, { note: 246 }, { note: 254, vol: 32 }, { note: 254, vol: 32, cmd: 'A', info: 3 }],
+            ],
+          },
+        ],
+        orders: [0],
+      }),
+    );
+    const cells = Array.from({ length: 4 }, (_, c) => Array.from(song.patterns[0]!.data.subarray(c * 5, c * 5 + 5)));
+    expect(cells[0]![0]).toBe(NOTE_KEY_OFF);
+    expect(cells[1]![0]).toBe(NOTE_KEY_OFF);
+    expect(cells[2]).toEqual([0, 0, 0x30, 0x0e, 0xc0]);
+    expect(cells[3]).toEqual([NOTE_KEY_OFF, 0, 0x30, 0x0f, 3]);
+  });
+
+  it('plays mono songs and surround channels in the middle', () => {
+    const build = () => new Uint8Array(buildIt({ samples: [], patterns: [{ cells: [[{ note: 60 }, { note: 60 }]] }], orders: [0], stereo: true, channelPan: [0, 100] }));
+    const stereo = loadModule(build().buffer);
+    expect(stereo.channelPanning).toEqual([0, 128]);
+    const monoBytes = build();
+    monoBytes[0x2c]! &= ~1;
+    expect(loadModule(monoBytes.buffer).channelPanning).toEqual([128, 128]);
+  });
+});

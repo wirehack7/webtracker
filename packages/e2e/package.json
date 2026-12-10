@@ -1,0 +1,18 @@
+{
+  "name": "@webtracker/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "@webtracker/engine": "workspace:*",
+    "@webtracker/formats": "workspace:*"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

@@ -65,6 +65,7 @@
       "description": "CI and the dev container run in Playwright's Docker image, whose tag must match the playwright package: update all of them in one PR, reviewed by hand",
       "matchPackageNames": [
         "playwright",
+        "@playwright/test",
         "mcr.microsoft.com/playwright"
       ],
       "groupName": "Playwright",
