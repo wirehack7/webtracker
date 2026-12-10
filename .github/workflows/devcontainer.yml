@@ -1,0 +1,44 @@
+name: Dev container
+
+# Builds .devcontainer/devcontainer.json the way VS Code and Codespaces do and runs the
+# checks inside it, when the container or the dependencies it installs change.
+on:
+  push:
+    branches: [main]
+    paths:
+      - .devcontainer/**
+      - .github/workflows/devcontainer.yml
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+  pull_request:
+    paths:
+      - .devcontainer/**
+      - .github/workflows/devcontainer.yml
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+  workflow_dispatch:
+
+concurrency:
+  group: devcontainer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: devcontainers/ci@v0.3
+        with:
+          push: never
+          runCmd: |
+            set -e
+            node --version | grep -q '^v22\.'
+            pnpm --version
+            pnpm typecheck
+            pnpm test
+            pnpm build
+            pnpm smoke
+            pnpm smoke --firefox
