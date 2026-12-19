@@ -18,7 +18,7 @@
     "mediabunny": "1.62.1"
   },
   "devDependencies": {
-    "@types/audioworklet": "^0.0.102",
-    "vite": "^8.4.0"
+    "@types/audioworklet": "^0.0.103",
+    "vite": "^8.4.4"
   }
 }
