@@ -1065,6 +1065,7 @@ export default {
   'chiptrackr works offline in this browser after the first visit. Browsers that can install it as an app offer that in their menu.': 'chiptrackr toimii tässä selaimessa offline-tilassa ensimmäisen käynnin jälkeen. Selaimet, jotka voivat asentaa sen sovelluksena, tarjoavat sitä valikossaan.',
   'chiptrackr is ready to work offline.': 'chiptrackr on valmis toimimaan offline-tilassa.',
   'chiptrackr was updated in another tab. Reload to use the new version here.': 'chiptrackr päivitettiin toisessa välilehdessä. Lataa uudelleen käyttääksesi uutta versiota tässä.',
+  'While a song plays, the on-screen piano lights up the notes the selected instrument is playing.': 'Kun kappale soi, näytön piano valaisee koskettimet, joita valittu instrumentti parhaillaan soittaa.',
   'Install chiptrackr as an app from Setup > App and offline. It runs fully offline, opens XM and MOD files from your computer and tells you when a new version is ready.': 'Asenna chiptrackr sovelluksena kohdasta Setup > Sovellus ja offline. Se toimii täysin offline-tilassa, avaa XM- ja MOD-tiedostoja tietokoneeltasi ja kertoo, kun uusi versio on valmis.',
   // Song stats
   'Song optimized; Ctrl+Z undoes it.': 'Kappale optimoitu; Ctrl+Z kumoaa sen.',

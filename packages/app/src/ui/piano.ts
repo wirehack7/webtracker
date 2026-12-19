@@ -20,6 +20,8 @@ export interface PianoHandlers {
 export interface Piano {
   /** Scrolls so `octave` is the first one visible. */
   showOctave(octave: number, smooth?: boolean): void;
+  /** Lights the keys of the notes that are sounding now (XM note numbers), like the song playing them. */
+  showPlaying(notes: Iterable<number>): void;
 }
 
 export function mountPiano(container: HTMLElement, handlers: PianoHandlers): Piano {
@@ -217,6 +219,9 @@ export function mountPiano(container: HTMLElement, handlers: PianoHandlers): Pia
     piano.showOctave(octave, true);
   });
 
+  // Notes the song (or the preview voice) is playing right now.
+  const lit = new Set<number>();
+
   // Report scrolling by the user, but not the scrolls showOctave asked for.
   let reported = -1;
   let programmatic = false;
@@ -244,6 +249,20 @@ export function mountPiano(container: HTMLElement, handlers: PianoHandlers): Pia
       }
       programmatic = !smooth;
       scroller.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' });
+    },
+    showPlaying(notes) {
+      const now = new Set(notes);
+      for (const note of [...lit]) {
+        if (now.has(note)) continue;
+        lit.delete(note);
+        keys[note - 1]?.classList.remove('playing');
+      }
+      for (const note of now) {
+        const key = keys[note - 1];
+        if (!key || lit.has(note)) continue;
+        lit.add(note);
+        key.classList.add('playing');
+      }
     },
   };
   // Keep the same octave in view when the width changes or the piano appears.

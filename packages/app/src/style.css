@@ -503,6 +503,11 @@ a.btn {
   color: #5e7598;
 }
 
+.piano .key.playing {
+  background: var(--pat-cursor);
+  color: var(--text);
+}
+
 .piano .key.down {
   background: var(--btn-on);
   color: #000;

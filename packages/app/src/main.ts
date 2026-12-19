@@ -943,6 +943,8 @@ function handleWorkletMessage(message: WorkletMessage): void {
   if (message.type === 'voices') {
     sampleEditor.showVoices(message.voices);
     instrumentEditor.showVoices(message.voices);
+    // Like the instrument editor's keys, the piano lights the notes the selected instrument plays.
+    piano.showPlaying(message.voices.filter((v) => v.instrument === instrument).map((v) => v.note));
     return;
   }
   if (message.type === 'scopes') {
