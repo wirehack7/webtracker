@@ -14,6 +14,10 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    id: '2026-12-19',
+    items: [msg('While a song plays, the on-screen piano lights up the notes the selected instrument is playing.')],
+  },
+  {
     id: '2026-10-28',
     items: [
       msg('Install chiptrackr as an app from Setup > App and offline. It runs fully offline, opens XM and MOD files from your computer and tells you when a new version is ready.'),

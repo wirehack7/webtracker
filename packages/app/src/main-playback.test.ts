@@ -162,6 +162,24 @@ describe('transport', () => {
     app.worklet({ type: 'voices', voices: [] });
     expect(app.$('#app').dataset.view).toBe('instrument');
   });
+
+  it('lights the piano keys the selected instrument plays', async () => {
+    app = await bootApp();
+    app.key('Enter');
+    await app.settle();
+    const voice = { sample: 0, pos: 10, volEnvTick: 0, panEnvTick: 0 };
+    app.worklet({
+      type: 'voices',
+      voices: [
+        { ...voice, channel: 0, instrument: 1, note: 49 },
+        { ...voice, channel: 1, instrument: 2, note: 61 },
+      ],
+    });
+    const lit = () => [...app.$('#piano').querySelectorAll<HTMLElement>('.key.playing')].map((k) => k.dataset.note);
+    expect(lit()).toEqual(['49']);
+    app.worklet({ type: 'voices', voices: [] });
+    expect(lit()).toEqual([]);
+  });
 });
 
 describe('scopes', () => {

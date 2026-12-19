@@ -1064,6 +1064,7 @@ export default {
   'chiptrackr works offline in this browser after the first visit. Browsers that can install it as an app offer that in their menu.': 'chiptrackr funktioniert in diesem Browser nach dem ersten Besuch offline. Browser, die es als App installieren können, bieten das in ihrem Menü an.',
   'chiptrackr is ready to work offline.': 'chiptrackr ist bereit für die Offline-Nutzung.',
   'chiptrackr was updated in another tab. Reload to use the new version here.': 'chiptrackr wurde in einem anderen Tab aktualisiert. Lade neu, um die neue Version hier zu nutzen.',
+  'While a song plays, the on-screen piano lights up the notes the selected instrument is playing.': 'Während ein Song läuft, leuchten auf dem Bildschirm-Piano die Noten auf, die das gewählte Instrument gerade spielt.',
   'Install chiptrackr as an app from Setup > App and offline. It runs fully offline, opens XM and MOD files from your computer and tells you when a new version is ready.': 'Installiere chiptrackr als App unter Setup > App und offline. Sie läuft komplett offline, öffnet XM- und MOD-Dateien von deinem Computer und sagt dir, wenn eine neue Version bereit ist.',
   // Song stats
   'Song optimized; Ctrl+Z undoes it.': 'Song optimiert; Ctrl+Z macht es rückgängig.',

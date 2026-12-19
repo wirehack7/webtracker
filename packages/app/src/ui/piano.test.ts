@@ -188,4 +188,17 @@ describe('piano', () => {
     resizeAll();
     expect(scroller().scrollLeft).toBe(800);
   });
+
+  it('lights the keys of the notes that are playing, and only those', () => {
+    piano.showPlaying([49, 52]);
+    expect(key(49).classList.contains('playing')).toBe(true);
+    expect(key(52).classList.contains('playing')).toBe(true);
+    piano.showPlaying([52, 56]);
+    expect(key(49).classList.contains('playing')).toBe(false);
+    expect(key(52).classList.contains('playing')).toBe(true);
+    expect(key(56).classList.contains('playing')).toBe(true);
+    piano.showPlaying([0, 200]);
+    expect(container.querySelectorAll('.key.playing')).toHaveLength(0);
+    expect(played).toEqual([]);
+  });
 });
