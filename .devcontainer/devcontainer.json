@@ -9,7 +9,7 @@
   "image": "mcr.microsoft.com/playwright:v1.63.0-noble",
   "features": {
     // The image ships a newer Node; the project and CI use Node 22.
-    "ghcr.io/devcontainers/features/node:1": {
+    "ghcr.io/devcontainers/features/node:2": {
       "version": "22",
       "nodeGypDependencies": false
     }
