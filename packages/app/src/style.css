@@ -525,6 +525,14 @@ a.btn {
   }
 }
 
+/* Mouse and trackpad: no fingers to fit, so keys get a fixed, slim width
+   (more octaves in view) but the keyboard still fills the bar. */
+@media (pointer: fine) {
+  .piano-inner {
+    width: max(100%, calc(var(--px) * 18 * 7 * 8));
+  }
+}
+
 /* ---- Status bar ------------------------------------------------------ */
 
 .statusbar {
